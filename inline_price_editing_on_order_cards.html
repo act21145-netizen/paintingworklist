@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Forge 40K" />
+  <meta name="theme-color" content="#09090B" />
+  <title>FORGE 40K Studio - Commission Painting Tracker</title>
+
+  <!-- iOS Home Screen Icon (Copper, Crimson & Obsidian Forge Crest) -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%2309090B'/%3E%3Crect x='8' y='8' width='164' height='164' rx='32' fill='none' stroke='%23C87544' stroke-width='5'/%3E%3Ccircle cx='90' cy='90' r='54' fill='%2318191D' stroke='%23991B1B' stroke-width='4'/%3E%3Cpath d='M90 48 L124 88 L90 132 L56 88 Z' fill='none' stroke='%23C87544' stroke-width='5'/%3E%3Ccircle cx='90' cy='88' r='13' fill='%23DC2626'/%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Prompt, Noto Sans Thai & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Noto Sans Thai', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['Inter', 'monospace'],
+          },
+          colors: {
+            forge: {
+              black: '#09090B',
+              dark: '#121215',
+              grey: '#1C1D22',
+              border: '#2E3038',
+              muted: '#9CA3AF',
+            },
+            copper: {
+              DEFAULT: '#C87544',
+              light: '#E29568',
+              dark: '#8C471E',
+            },
+            crimson: {
+              DEFAULT: '#DC2626',
+              dark: '#991B1B',
+              light: '#F87171',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #09090B;
+      color: #F4F4F6;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(90px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #09090B;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #2E3038;
+      border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #C87544;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#C87544]/30 selection:text-[#E29568]">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed top-16 right-4 z-[70] flex flex-col gap-2 pointer-events-none max-w-[90vw]"></div>
+
+  <!-- 1. Top Header with Branding & JSON Backup / Restore -->
+  <header class="sticky top-0 z-40 bg-[#09090B]/95 backdrop-blur-md border-b border-[#2E3038] shadow-lg shadow-black/60">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#C87544] to-[#8C471E] border border-[#E29568]/50 flex items-center justify-center shadow-md shadow-[#C87544]/25 shrink-0">
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2"></polygon>
+            <circle cx="12" cy="12" r="3" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.5"></circle>
+            <line x1="12" y1="2" x2="12" y2="9"></line>
+            <line x1="12" y1="15" x2="12" y2="22"></line>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-xl font-extrabold tracking-wide text-[#F4F4F6] truncate">
+              FORGE <span class="text-[#E29568]">40K</span> <span class="text-[#DC2626]">STUDIO</span>
+            </h1>
+            <span class="hidden md:inline-block text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#C87544]/15 text-[#E29568] border border-[#C87544]/40">
+              6-Stage Tracker
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-[#9CA3AF] truncate">ระบบลิสงานลงสีโมเดล Warhammer 40,000</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button
+          type="button"
+          onclick="exportBackup()"
+          title="สำรองข้อมูลเป็นไฟล์ JSON"
+          class="px-2.5 sm:px-3 py-2 rounded-xl bg-[#1C1D22] hover:bg-[#2E3038] text-[#F4F4F6] border border-[#2E3038] hover:border-[#C87544] text-xs font-semibold transition flex items-center gap-1.5 active:scale-95"
+        >
+          <svg class="w-3.5 h-3.5 text-[#E29568]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>สำรองข้อมูล</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="document.getElementById('importFileInput').click()"
+          title="กู้คืนข้อมูลจากไฟล์ JSON"
+          class="px-2.5 sm:px-3 py-2 rounded-xl bg-[#1C1D22] hover:bg-[#2E3038] text-[#F4F4F6] border border-[#2E3038] hover:border-[#DC2626] text-xs font-semibold transition flex items-center gap-1.5 active:scale-95"
+        >
+          <svg class="w-3.5 h-3.5 text-[#F87171]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>กู้คืน</span>
+        </button>
+        <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importBackup(event)" />
+
+        <button
+          type="button"
+          onclick="openCreateModal()"
+          class="hidden md:flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#DC2626] to-[#991B1B] hover:from-[#EF4444] hover:to-[#B91C1C] text-white text-xs font-bold border border-[#F87171]/40 shadow-lg shadow-[#DC2626]/25 transition active:scale-95"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>+ เพิ่มคิวงานใหม่</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-4 space-y-4">
+
+    <!-- 2. Summary Dashboard -->
+    <section class="grid grid-cols-3 gap-2.5 sm:gap-4">
+      <div class="bg-[#121215] border border-[#2E3038] rounded-xl p-3 sm:p-4 shadow-md">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] sm:text-xs text-[#9CA3AF] font-medium">คิวงานทั้งหมด</span>
+          <span class="hidden sm:inline-flex w-7 h-7 rounded-lg bg-[#1C1D22] border border-[#2E3038] items-center justify-center text-[#F4F4F6]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </span>
+        </div>
+        <p id="statTotalOrders" class="text-lg sm:text-2xl font-extrabold text-[#F4F4F6] mt-1">0 งาน</p>
+        <p id="statTotalModels" class="text-[10px] sm:text-xs text-[#9CA3AF] mt-0.5">รวม 0 โมเดล</p>
+      </div>
+
+      <!-- Paid Amount in Copper -->
+      <div class="bg-[#121215] border border-[#2E3038] hover:border-[#C87544]/50 rounded-xl p-3 sm:p-4 shadow-md transition">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] sm:text-xs text-[#9CA3AF] font-medium">ชำระแล้ว</span>
+          <span class="hidden sm:inline-flex w-7 h-7 rounded-lg bg-[#C87544]/15 border border-[#C87544]/40 items-center justify-center text-[#E29568]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </span>
+        </div>
+        <p id="statPaidAmount" class="text-lg sm:text-2xl font-extrabold text-[#E29568] mt-1">฿0</p>
+        <p id="statPaidCount" class="text-[10px] sm:text-xs text-[#C87544] mt-0.5">0 ออเดอร์</p>
+      </div>
+
+      <!-- Unpaid Amount in Crimson Red -->
+      <div class="bg-[#121215] border border-[#2E3038] hover:border-[#DC2626]/50 rounded-xl p-3 sm:p-4 shadow-md transition">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] sm:text-xs text-[#9CA3AF] font-medium">ยังไม่ชำระ</span>
+          <span class="hidden sm:inline-flex w-7 h-7 rounded-lg bg-[#DC2626]/15 border border-[#DC2626]/40 items-center justify-center text-[#F87171]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </span>
+        </div>
+        <p id="statUnpaidAmount" class="text-lg sm:text-2xl font-extrabold text-[#F87171] mt-1">฿0</p>
+        <p id="statUnpaidCount" class="text-[10px] sm:text-xs text-[#DC2626] mt-0.5">0 ออเดอร์</p>
+      </div>
+    </section>
+
+    <!-- 3. Search Bar & Filter Tabs -->
+    <section class="bg-[#121215] border border-[#2E3038] rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-md">
+      <div class="relative">
+        <svg class="w-4 h-4 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          type="text"
+          id="searchInput"
+          oninput="renderOrders()"
+          placeholder="ค้นหาชื่อลูกค้า, ทัพ / Faction หรือชื่อยูนิต..."
+          class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-[#1C1D22] border border-[#2E3038] focus:border-[#C87544] text-sm text-[#F4F4F6] placeholder-[#9CA3AF] outline-none transition"
+        />
+        <button
+          type="button"
+          id="clearSearchBtn"
+          onclick="clearSearch()"
+          class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#F4F4F6] text-xs font-bold p-1"
+          title="ล้างคำค้นหา"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <button type="button" data-filter="all" onclick="setFilter('all')" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold border transition whitespace-nowrap">
+            ทั้งหมด
+          </button>
+          <button type="button" data-filter="unpaid" onclick="setFilter('unpaid')" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold border transition whitespace-nowrap">
+            ยังไม่ชำระ
+          </button>
+          <button type="button" data-filter="paid" onclick="setFilter('paid')" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold border transition whitespace-nowrap">
+            ชำระแล้ว
+          </button>
+          <button type="button" data-filter="active" onclick="setFilter('active')" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold border transition whitespace-nowrap">
+            กำลังทำ
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onclick="loadDemoOrders()"
+          class="text-[11px] text-[#9CA3AF] hover:text-[#E29568] underline underline-offset-2 shrink-0 transition"
+        >
+          โหลดตัวอย่าง
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. Order Cards Grid -->
+    <section id="ordersGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></section>
+
+    <!-- Empty State -->
+    <section id="emptyState" class="hidden bg-[#121215] border border-dashed border-[#2E3038] rounded-2xl p-10 text-center space-y-3">
+      <div class="w-12 h-12 rounded-2xl bg-[#1C1D22] border border-[#2E3038] mx-auto flex items-center justify-center text-[#E29568]">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </svg>
+      </div>
+      <h2 class="text-base font-bold text-[#F4F4F6]">ไม่พบรายการคิวงานลงสี</h2>
+      <p class="text-xs sm:text-sm text-[#9CA3AF] max-w-sm mx-auto">
+        ยังไม่มีคิวงานในหมวดหมู่นี้ กดปุ่ม <span class="text-[#E29568] font-semibold">"+ เพิ่มคิวงานลงสีใหม่"</span> เพื่อเริ่มจดรายการยูนิตของลูกค้าได้เลย
+      </p>
+    </section>
+
+  </main>
+
+  <!-- Mobile Sticky Bottom FAB Bar -->
+  <div class="md:hidden fixed bottom-0 left-0 right-0 z-40 px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] bg-gradient-to-t from-[#09090B] via-[#09090B]/95 to-transparent">
+    <button
+      type="button"
+      onclick="openCreateModal()"
+      class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#DC2626] to-[#991B1B] active:scale-[0.98] text-white font-extrabold text-base border border-[#F87171]/50 shadow-xl shadow-[#DC2626]/35 flex items-center justify-center gap-2 transition"
+    >
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      <span>เพิ่มคิวงานลงสีใหม่</span>
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 7. MODAL SHEET: CREATE NEW COMMISSION ORDER                          -->
+  <!-- ===================================================================== -->
+  <div id="orderModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/85 backdrop-blur-sm">
+    <div class="bg-[#121215] border-t-2 sm:border-2 border-[#C87544] rounded-t-2xl sm:rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+
+      <!-- Modal Header -->
+      <div class="px-5 py-4 bg-[#1C1D22] border-b border-[#2E3038] flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-6 rounded-full bg-[#DC2626]"></span>
+          <h2 class="text-lg font-extrabold text-[#E29568]">สร้างคิวงานลงสีใหม่</h2>
+        </div>
+        <button
+          type="button"
+          onclick="closeCreateModal()"
+          class="w-8 h-8 rounded-lg bg-[#121215] hover:bg-[#2E3038] text-[#9CA3AF] hover:text-[#F4F4F6] flex items-center justify-center font-bold transition"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1 pb-[calc(20px+env(safe-area-inset-bottom))]">
+
+        <!-- Client Name (Required) -->
+        <div>
+          <label class="block text-xs font-bold text-[#9CA3AF] mb-1.5">
+            ชื่อลูกค้า <span class="text-[#DC2626]">*</span>
+          </label>
+          <input
+            type="text"
+            id="inpClient"
+            placeholder="ระบุชื่อลูกค้า เช่น คุณเอ, เพจ FB..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#1C1D22] border border-[#2E3038] focus:border-[#C87544] text-sm sm:text-base text-[#F4F4F6] placeholder-[#9CA3AF]/60 outline-none"
+          />
+        </div>
+
+        <!-- Custom Faction & Total Price -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-[#9CA3AF] mb-1.5">ทัพ / Faction (พิมพ์เอง)</label>
+            <input
+              type="text"
+              id="inpFaction"
+              placeholder="เช่น Space Wolves"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#1C1D22] border border-[#2E3038] focus:border-[#C87544] text-sm text-[#F4F4F6] placeholder-[#9CA3AF]/60 outline-none"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#9CA3AF] mb-1.5">ค่าจ้างรวม (บาท)</label>
+            <input
+              type="number"
+              id="inpPrice"
+              min="0"
+              inputmode="numeric"
+              placeholder="0"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#1C1D22] border border-[#2E3038] focus:border-[#C87544] text-sm text-[#F4F4F6] placeholder-[#9CA3AF]/60 outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Payment Status Toggle (ยังไม่ชำระ / ชำระแล้ว) -->
+        <div>
+          <label class="block text-xs font-bold text-[#9CA3AF] mb-1.5">สถานะการชำระเงิน</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              id="optUnpaid"
+              onclick="selectPayStatus(false)"
+              class="py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5"
+            >
+              <span>● ยังไม่ชำระ</span>
+            </button>
+            <button
+              type="button"
+              id="optPaid"
+              onclick="selectPayStatus(true)"
+              class="py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5"
+            >
+              <span>✓ ชำระแล้ว</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Manual Unit Entry (Unit Name, Quantity, 6-Stage Initial Dropdown, Enter Key, Draft List) -->
+        <div class="bg-[#09090B] border border-[#2E3038] rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-[#E29568]">เพิ่มรายชื่อยูนิตที่ต้องลงสี (พิมพ์ชื่อยูนิตเอง)</label>
+            <span class="text-[10px] text-[#9CA3AF]">กด Enter เพื่อเพิ่ม</span>
+          </div>
+
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="inpUnitName"
+              placeholder="ชื่อยูนิต เช่น Intercessor Squad"
+              onkeydown="if(event.key === 'Enter'){ event.preventDefault(); addDraftUnit(); }"
+              class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#1C1D22] border border-[#2E3038] focus:border-[#C87544] text-sm text-[#F4F4F6] placeholder-[#9CA3AF]/60 outline-none"
+            />
+            <input
+              type="number"
+              id="inpUnitQty"
+              value="1"
+              min="1"
+              max="999"
+              inputmode="numeric"
+              title="จำนวนโมเดล"
+              class="w-16 px-2 py-2 rounded-xl bg-[#1C1D22] border border-[#2E3038] focus:border-[#C87544] text-sm text-center text-[#F4F4F6] outline-none"
+            />
+            <button
+              type="button"
+              onclick="addDraftUnit()"
+              class="px-3.5 py-2 rounded-xl bg-[#1C1D22] hover:bg-[#C87544] text-[#E29568] hover:text-[#09090B] border border-[#C87544] text-xs sm:text-sm font-extrabold transition shrink-0"
+            >
+              เพิ่ม
+            </button>
+          </div>
+
+          <div>
+            <select
+              id="inpUnitStage"
+              class="w-full px-3 py-2 rounded-xl bg-[#1C1D22] border border-[#2E3038] focus:border-[#C87544] text-xs text-[#F4F4F6] outline-none"
+            >
+              <option value="0">สถานะเริ่มต้น: 1. ประกอบ</option>
+              <option value="1">สถานะเริ่มต้น: 2. ลงรองพื้น</option>
+              <option value="2">สถานะเริ่มต้น: 3. ลงสี</option>
+              <option value="3">สถานะเริ่มต้น: 4. ทำเบส</option>
+              <option value="4">สถานะเริ่มต้น: 5. เสร็จแล้ว</option>
+              <option value="5">สถานะเริ่มต้น: 6. ส่งมอบแล้ว</option>
+            </select>
+          </div>
+
+          <div id="draftUnitsList" class="space-y-1.5 max-h-44 overflow-y-auto pt-1"></div>
+        </div>
+
+        <!-- Painting / Color Notes -->
+        <div>
+          <label class="block text-xs font-bold text-[#9CA3AF] mb-1.5">หมายเหตุ / โทนสี</label>
+          <input
+            type="text"
+            id="inpNote"
+            placeholder="เช่น เกราะเทาเข้ม ขอบทองแดง เบสหิมะ"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#1C1D22] border border-[#2E3038] focus:border-[#C87544] text-sm text-[#F4F4F6] placeholder-[#9CA3AF]/60 outline-none"
+          />
+        </div>
+
+        <button
+          type="button"
+          onclick="saveOrder()"
+          class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#C87544] to-[#8C471E] hover:from-[#E29568] hover:to-[#C87544] text-white font-extrabold text-base border border-[#E29568]/60 shadow-lg shadow-[#C87544]/25 transition active:scale-[0.98]"
+        >
+          บันทึกคิวงาน
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Delete Confirmation Modal -->
+  <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+    <div class="bg-[#121215] border border-[#2E3038] rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#DC2626]/15 border border-[#DC2626]/40 flex items-center justify-center text-[#F87171] shrink-0 font-extrabold">
+          !
+        </div>
+        <div>
+          <h3 class="text-base font-extrabold text-[#F4F4F6]">ยืนยันการลบคิวงาน</h3>
+          <p class="text-xs text-[#9CA3AF]">รายการที่ลบแล้วไม่สามารถกู้คืนได้</p>
+        </div>
+      </div>
+      <p id="deleteConfirmText" class="text-sm text-[#F4F4F6]/90">คุณต้องการลบคิวงานนี้ใช่หรือไม่?</p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button
+          type="button"
+          onclick="closeDeleteModal()"
+          class="px-4 py-2 rounded-xl bg-[#1C1D22] hover:bg-[#2E3038] text-[#9CA3AF] hover:text-[#F4F4F6] text-xs font-bold transition"
+        >
+          ยกเลิก
+        </button>
+        <button
+          type="button"
+          id="confirmDeleteBtn"
+          class="px-4 py-2 rounded-xl bg-[#DC2626] hover:bg-[#EF4444] text-white text-xs font-extrabold shadow-md transition"
+        >
+          ลบคิวงาน
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & STATE (6-Stage Workflow + LocalStorage Key v2)
+    // =========================================================================
+    const STAGES = [
+      'ประกอบ',     // Index 0: grey/slate
+      'ลงรองพื้น',   // Index 1: dark metal/grey
+      'ลงสี',       // Index 2: crimson red
+      'ทำเบส',      // Index 3: copper/bronze
+      'เสร็จแล้ว',   // Index 4: bright copper/gold-bronze highlight
+      'ส่งมอบแล้ว'  // Index 5: deep bronze/crimson-copper completed delivered badge
+    ];
+    const MAX_STAGE_INDEX = STAGES.length - 1; // 5
+    const STORAGE_KEY = 'forge40k_ios_orders_v2';
+
+    let orders = [];
+    let currentFilter = 'all';
+    let draftPaid = false;
+    let draftUnits = [];
+    let pendingDeleteOrderId = null;
+
+    // =========================================================================
+    // 2. LOCALSTORAGE PERSISTENCE & SAMPLE DATA
+    // =========================================================================
+    function getSampleOrders() {
+      return [
+        {
+          id: Date.now() - 200000,
+          client: 'คุณธนกร (เพจ FB)',
+          faction: 'Space Wolves',
+          price: 3200,
+          paid: true,
+          note: 'เกราะเทาเข้ม ขอบทองแดง เบสหิมะ',
+          units: [
+            { id: 101, name: 'Ragnar Blackmane', qty: 1, stage: 5 },
+            { id: 102, name: 'Blood Claws', qty: 10, stage: 4 },
+            { id: 103, name: 'Wolf Guard Terminators', qty: 5, stage: 3 }
+          ]
+        },
+        {
+          id: Date.now() - 100000,
+          client: 'คุณกิตติ',
+          faction: 'World Eaters',
+          price: 4500,
+          paid: false,
+          note: 'สีแดงเลือดหมูตัดทองแดง เกรด Battle Ready',
+          units: [
+            { id: 201, name: 'Angron', qty: 1, stage: 2 },
+            { id: 202, name: 'Khorne Berzerkers', qty: 10, stage: 1 },
+            { id: 203, name: 'Jakhals', qty: 8, stage: 0 }
+          ]
+        }
+      ];
+    }
+
+    function loadOrders() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw !== null) {
+          const parsed = JSON.parse(raw);
+          orders = Array.isArray(parsed) ? parsed.map(normalizeOrder) : getSampleOrders();
+        } else {
+          // Migrate v1 data if present, otherwise load sample orders
+          const legacyRaw = localStorage.getItem('forge40k_studio_orders_v1') || localStorage.getItem('forge40k_ios_orders_v1');
+          if (legacyRaw) {
+            const legacyParsed = JSON.parse(legacyRaw);
+            orders = Array.isArray(legacyParsed) ? legacyParsed.map(normalizeOrder) : getSampleOrders();
+            persistOrders();
+          } else {
+            orders = getSampleOrders();
+            persistOrders();
+          }
+        }
+      } catch (err) {
+        orders = getSampleOrders();
+      }
+    }
+
+    function normalizeOrder(order) {
+      return {
+        id: order.id || Date.now() + Math.random(),
+        client: String(order.client || 'ไม่ระบุชื่อลูกค้า'),
+        faction: String(order.faction || ''),
+        price: Number(order.price) || 0,
+        paid: Boolean(order.paid),
+        note: String(order.note || ''),
+        units: Array.isArray(order.units)
+          ? order.units.map(u => ({
+              id: u.id || Date.now() + Math.random(),
+              name: String(u.name || 'ยูนิตไม่ระบุชื่อ'),
+              qty: Math.max(1, parseInt(u.qty, 10) || 1),
+              stage: Math.min(MAX_STAGE_INDEX, Math.max(0, parseInt(u.stage, 10) || 0))
+            }))
+          : []
+      };
+    }
+
+    function persistOrders() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+      } catch (err) {
+        showToast('ไม่สามารถบันทึกข้อมูลลงเครื่องได้', 'error');
+      }
+      updateDashboard();
+    }
+
+    function loadDemoOrders() {
+      orders = getSampleOrders();
+      persistOrders();
+      renderOrders();
+      showToast('โหลดข้อมูลตัวอย่างเรียบร้อยแล้ว', 'success');
+    }
+
+    // =========================================================================
+    // 3. DASHBOARD & FILTERING
+    // =========================================================================
+    function updateDashboard() {
+      let paidSum = 0;
+      let paidCount = 0;
+      let unpaidSum = 0;
+      let unpaidCount = 0;
+      let totalModels = 0;
+
+      orders.forEach(order => {
+        const price = Number(order.price) || 0;
+        if (order.paid) {
+          paidSum += price;
+          paidCount++;
+        } else {
+          unpaidSum += price;
+          unpaidCount++;
+        }
+        if (Array.isArray(order.units)) {
+          order.units.forEach(u => {
+            totalModels += (Number(u.qty) || 1);
+          });
+        }
+      });
+
+      document.getElementById('statTotalOrders').textContent = `${orders.length} งาน`;
+      document.getElementById('statTotalModels').textContent = `รวม ${totalModels.toLocaleString()} โมเดล`;
+      document.getElementById('statPaidAmount').textContent = `฿${paidSum.toLocaleString()}`;
+      document.getElementById('statPaidCount').textContent = `${paidCount} ออเดอร์`;
+      document.getElementById('statUnpaidAmount').textContent = `฿${unpaidSum.toLocaleString()}`;
+      document.getElementById('statUnpaidCount').textContent = `${unpaidCount} ออเดอร์`;
+    }
+
+    function setFilter(filterKey) {
+      currentFilter = filterKey;
+      updateFilterTabStyles();
+      renderOrders();
+    }
+
+    function updateFilterTabStyles() {
+      document.querySelectorAll('.filter-tab').forEach(btn => {
+        const key = btn.getAttribute('data-filter');
+        if (key === currentFilter) {
+          btn.className = 'filter-tab px-3.5 py-1.5 rounded-full text-xs font-extrabold border transition whitespace-nowrap bg-[#C87544]/20 border-[#C87544] text-[#E29568]';
+        } else {
+          btn.className = 'filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold border transition whitespace-nowrap bg-[#1C1D22] border-[#2E3038] text-[#9CA3AF] hover:text-[#F4F4F6]';
+        }
+      });
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      renderOrders();
+      input.focus();
+    }
+
+    // =========================================================================
+    // 4. 6-STAGE WORKFLOW STYLING & PROGRESS CALCULATION
+    // =========================================================================
+    function getStageButtonStyle(stageIndex, isActive) {
+      if (!isActive) {
+        return 'bg-[#121215] border-[#2E3038] text-[#9CA3AF] hover:border-[#4B5563] hover:text-[#F4F4F6]';
+      }
+      switch (stageIndex) {
+        case 0: // ประกอบ (grey/slate)
+          return 'bg-[#3F424D] border-[#9CA3AF] text-white shadow-sm';
+        case 1: // ลงรองพื้น (dark metal/grey)
+          return 'bg-[#272A32] border-[#CBD5E1] text-[#F4F4F6] shadow-sm';
+        case 2: // ลงสี (crimson red)
+          return 'bg-[#991B1B] border-[#DC2626] text-white shadow-sm shadow-[#DC2626]/30';
+        case 3: // ทำเบส (copper/bronze)
+          return 'bg-[#8C471E] border-[#C87544] text-[#FFF7ED] shadow-sm shadow-[#C87544]/25';
+        case 4: // เสร็จแล้ว (bright copper/gold-bronze highlight)
+          return 'bg-gradient-to-b from-[#C87544] to-[#9A5226] border-[#F3B082] text-[#09090B] font-extrabold shadow-sm shadow-[#E29568]/40';
+        case 5: // ส่งมอบแล้ว (deep bronze/crimson-copper completed delivered badge)
+          return 'bg-gradient-to-r from-[#7F1D1D] via-[#8C471E] to-[#5C2D12] border-[#E29568] text-[#FFF7ED] font-extrabold shadow-sm shadow-[#C87544]/35';
+        default:
+          return '';
+      }
+    }
+
+    /**
+     * Accurately calculates progress percentage across the 6 stages (index 0..5).
+     * Stage 0 -> 0%, Stage 1 -> 20%, Stage 2 -> 40%, Stage 3 -> 60%, Stage 4 -> 80%, Stage 5 -> 100%.
+     */
+    function calculateProgress(units) {
+      if (!units || units.length === 0) return 0;
+      const totalMaxSteps = units.length * MAX_STAGE_INDEX; // 5 per unit
+      const completedSteps = units.reduce((sum, u) => {
+        const clampedStage = Math.min(MAX_STAGE_INDEX, Math.max(0, Number(u.stage) || 0));
+        return sum + clampedStage;
+      }, 0);
+      return Math.round((completedSteps / totalMaxSteps) * 100);
+    }
+
+    function renderOrders() {
+      updateDashboard();
+
+      const searchEl = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const query = searchEl.value.trim().toLowerCase();
+
+      clearBtn.classList.toggle('hidden', query.length === 0);
+
+      const filtered = orders.filter(order => {
+        if (currentFilter === 'paid' && !order.paid) return false;
+        if (currentFilter === 'unpaid' && order.paid) return false;
+        if (currentFilter === 'active') {
+          const allDelivered = order.units.length > 0 && order.units.every(u => u.stage === MAX_STAGE_INDEX);
+          if (allDelivered) return false;
+        }
+
+        if (!query) return true;
+        const matchClient = order.client.toLowerCase().includes(query);
+        const matchFaction = (order.faction || '').toLowerCase().includes(query);
+        const matchNote = (order.note || '').toLowerCase().includes(query);
+        const matchUnit = order.units.some(u => u.name.toLowerCase().includes(query));
+        return matchClient || matchFaction || matchNote || matchUnit;
+      });
+
+      const grid = document.getElementById('ordersGrid');
+      const emptyState = document.getElementById('emptyState');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(order => {
+        const pct = calculateProgress(order.units);
+        const priceValue = Math.max(0, Number(order.price) || 0);
+        const priceFormatted = `฿${priceValue.toLocaleString()}`;
+        const deliveredCount = order.units.filter(u => u.stage === MAX_STAGE_INDEX).length;
+
+        const unitsHtml = order.units.map(unit => {
+              <!-- Card Header: Client Name, Custom Faction Tag & Clickable Payment Toggle + Inline Price Editor -->
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <h3 class="text-base sm:text-lg font-extrabold text-[#F4F4F6] leading-snug break-words">
+                    ${escapeHtml(order.client)}
+                  </h3>
+                  ${order.faction ? `
+                    <span class="inline-block mt-1 px-2.5 py-0.5 rounded-md bg-[#C87544]/15 border border-[#C87544]/40 text-[#E29568] text-[11px] font-bold">
+                      ${escapeHtml(order.faction)}
+                    </span>
+                  ` : ''}
+                </div>
+
+                <div class="shrink-0 flex flex-col items-end gap-1.5">
+                  <button
+                    type="button"
+                    onclick="togglePaid(${order.id})"
+                    title="แตะเพื่อสลับสถานะการชำระเงิน"
+                    class="px-3 py-1 rounded-xl border text-xs font-extrabold text-center transition active:scale-95 ${
+                      order.paid
+                        ? 'bg-[#C87544]/15 border-[#C87544] text-[#E29568] hover:bg-[#C87544]/25'
+                        : 'bg-[#DC2626]/15 border-[#DC2626] text-[#FCA5A5] hover:bg-[#DC2626]/25'
+                    }"
+                  >
+                    ${order.paid ? '✓ ชำระแล้ว' : '● ยังไม่ชำระ'}
+                  </button>
+
+                  <!-- Inline Price Display & Editor -->
+                  <div id="priceDisplayWrap_${order.id}" class="flex items-center">
+                    <button
+                      type="button"
+                      onclick="startEditPrice(${order.id})"
+                      title="แตะเพื่อแก้ไขจำนวนเงินค่าจ้าง"
+                      class="group px-2.5 py-1 rounded-lg bg-[#1C1D22] hover:bg-[#272930] border border-[#2E3038] hover:border-[#C87544] text-xs font-mono font-extrabold text-[#F4F4F6] flex items-center gap-1.5 transition active:scale-95"
+                    >
+                      <span class="text-[#E29568]">${priceFormatted}</span>
+                      <svg class="w-3 h-3 text-[#9CA3AF] group-hover:text-[#E29568] transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div
+                    id="priceEditWrap_${order.id}"
+                    class="hidden items-center gap-1 bg-[#1C1D22] border border-[#C87544] rounded-lg p-1 shadow-lg"
+                  >
+                    <span class="text-xs font-mono font-bold text-[#E29568] pl-1">฿</span>
+                    <input
+                      type="number"
+                      id="priceInput_${order.id}"
+                      value="${priceValue}"
+                      min="0"
+                      step="any"
+                      inputmode="decimal"
+                      onkeydown="handlePriceInputKeydown(event, ${order.id})"
+                      onblur="commitEditPrice(${order.id})"
+                      class="w-20 px-1.5 py-0.5 rounded bg-[#09090B] border border-[#2E3038] focus:border-[#E29568] text-xs font-mono font-bold text-[#F4F4F6] text-right outline-none"
+                    />
+                    <button
+                      type="button"
+                      onmousedown="event.preventDefault()"
+                      onclick="commitEditPrice(${order.id})"
+                      title="บันทึกจำนวนเงิน"
+                      class="px-2 py-0.5 rounded bg-[#C87544] hover:bg-[#E29568] text-[#09090B] text-[11px] font-extrabold transition"
+                    >
+                      บันทึก
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Progress Meta & Bar -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs gap-2">
+                  <span class="text-[#9CA3AF]">
+                    ความคืบหน้า: <strong class="text-[#F4F4F6]">${pct}%</strong>
+                    <span class="text-[11px] text-[#9CA3AF]">(${deliveredCount}/${order.units.length} ส่งมอบแล้ว)</span>
+                  </span>
+                  ${order.note ? `<span class="text-[#E29568] truncate max-w-[50%]" title="${escapeHtml(order.note)}">${escapeHtml(order.note)}</span>` : ''}
+                </div>
+                <div class="w-full h-2 rounded-full bg-[#1C1D22] overflow-hidden border border-[#2E3038]">
+                  <div
+                    class="h-full rounded-full transition-all duration-300 ${
+                      pct === 100
+                        ? 'bg-gradient-to-r from-[#C87544] to-[#E29568]'
+                        : 'bg-gradient-to-r from-[#DC2626] to-[#C87544]'
+                    }"
+                    style="width: ${pct}%"
+                  ></div>
+                </div>
+              </div>
+
+              <!-- Individual Unit Items -->
+              <div class="space-y-2">
+                ${unitsHtml.length > 0 ? unitsHtml : `
+                  <div class="text-center py-3 rounded-xl border border-dashed border-[#2E3038] text-xs text-[#9CA3AF]">
+                    ยังไม่มีรายการยูนิต พิมพ์เพิ่มด้านล่างได้เลย
+                  </div>
+                `}
+              </div>
+
+              <!-- Quick Add Unit Bar Inside Card -->
+              <div class="flex items-center gap-1.5 pt-2 border-t border-dashed border-[#2E3038]">
+                <input
+                  type="text"
+                  id="quickUnitName_${order.id}"
+                  placeholder="+ พิมพ์เพิ่มยูนิต..."
+                  onkeydown="if(event.key === 'Enter'){ event.preventDefault(); quickAddUnit(${order.id}); }"
+                  class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#09090B] border border-[#2E3038] focus:border-[#C87544] text-xs text-[#F4F4F6] placeholder-[#9CA3AF]/60 outline-none"
+                />
+                <input
+                  type="number"
+                  id="quickUnitQty_${order.id}"
+                  value="1"
+                  min="1"
+                  max="999"
+                  inputmode="numeric"
+                  title="จำนวนโมเดล"
+                  class="w-14 px-2 py-2 rounded-xl bg-[#09090B] border border-[#2E3038] focus:border-[#C87544] text-xs text-center text-[#F4F4F6] outline-none"
+                />
+                <button
+                  type="button"
+                  onclick="quickAddUnit(${order.id})"
+                  class="px-3 py-2 rounded-xl bg-[#1C1D22] hover:bg-[#C87544] text-[#E29568] hover:text-[#09090B] border border-[#C87544] text-xs font-extrabold transition shrink-0"
+                >
+                  เพิ่ม
+                </button>
+              </div>
+            </div>
+
+            <!-- Card Footer: Delete Order -->
+            <div class="pt-3 mt-3 border-t border-[#2E3038] flex items-center justify-between text-xs">
+              <span class="text-[#9CA3AF]">${order.units.length} รายการยูนิต</span>
+              <button
+                type="button"
+                onclick="requestDeleteOrder(${order.id})"
+                class="text-[#F87171] hover:text-[#EF4444] font-bold transition"
+              >
+                ลบงานนี้
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. CARD ACTIONS (PAYMENT TOGGLE, INLINE PRICE EDIT, STAGE SELECTOR, QUICK ADD, DELETE)
+    // =========================================================================
+    function startEditPrice(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      const displayWrap = document.getElementById(`priceDisplayWrap_${orderId}`);
+      const editWrap = document.getElementById(`priceEditWrap_${orderId}`);
+      const inputEl = document.getElementById(`priceInput_${orderId}`);
+      if (!displayWrap || !editWrap || !inputEl) return;
+
+      editWrap.dataset.cancelled = '';
+      editWrap.dataset.committing = '';
+      inputEl.value = Math.max(0, Number(order.price) || 0);
+
+      displayWrap.classList.add('hidden');
+      editWrap.classList.remove('hidden');
+      editWrap.classList.add('flex');
+
+      requestAnimationFrame(() => {
+        inputEl.focus();
+        inputEl.select();
+      });
+    }
+
+    function handlePriceInputKeydown(event, orderId) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        commitEditPrice(orderId);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        const editWrap = document.getElementById(`priceEditWrap_${orderId}`);
+        if (editWrap) {
+          editWrap.dataset.cancelled = 'true';
+        }
+        renderOrders();
+      }
+    }
+
+    function commitEditPrice(orderId) {
+      const editWrap = document.getElementById(`priceEditWrap_${orderId}`);
+      const inputEl = document.getElementById(`priceInput_${orderId}`);
+      if (!editWrap || !inputEl) return;
+
+      if (editWrap.dataset.cancelled === 'true' || editWrap.dataset.committing === 'true') {
+        return;
+      }
+      editWrap.dataset.committing = 'true';
+
+      const order = orders.find(o => o.id === orderId);
+      if (!order) {
+        renderOrders();
+        return;
+      }
+
+      const rawVal = parseFloat(inputEl.value);
+      const nextPrice = Number.isFinite(rawVal) && rawVal >= 0 ? rawVal : 0;
+      const prevPrice = Math.max(0, Number(order.price) || 0);
+
+      if (nextPrice !== prevPrice) {
+        order.price = nextPrice;
+        persistOrders();
+        renderOrders();
+        showToast(`อัปเดตค่าจ้างของ "${order.client}" เป็น ฿${nextPrice.toLocaleString()}`, 'success');
+      } else {
+        renderOrders();
+      }
+    }
+
+    function togglePaid(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.paid = !order.paid;
+      persistOrders();
+      renderOrders();
+      showToast(
+        order.paid ? `เปลี่ยนสถานะเป็น "ชำระแล้ว" (${order.client})` : `เปลี่ยนสถานะเป็น "ยังไม่ชำระ" (${order.client})`,
+        order.paid ? 'success' : 'warning'
+      );
+    }
+
+    function setUnitStage(orderId, unitId, stageIdx) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+      const unit = order.units.find(u => u.id === unitId);
+      if (!unit) return;
+      unit.stage = Math.min(MAX_STAGE_INDEX, Math.max(0, stageIdx));
+      persistOrders();
+      renderOrders();
+      showToast(`${unit.name} → ${STAGES[unit.stage]}`, 'info');
+    }
+
+    function deleteUnit(orderId, unitId) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.units = order.units.filter(u => u.id !== unitId);
+      persistOrders();
+      renderOrders();
+      showToast('ลบยูนิตออกจากรายการแล้ว', 'info');
+    }
+
+    function quickAddUnit(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+      const nameEl = document.getElementById(`quickUnitName_${orderId}`);
+      const qtyEl = document.getElementById(`quickUnitQty_${orderId}`);
+      const name = nameEl.value.trim();
+      if (!name) {
+        showToast('กรุณาพิมพ์ชื่อยูนิตก่อนกดเพิ่ม', 'warning');
+        nameEl.focus();
+        return;
+      }
+      const qty = Math.max(1, parseInt(qtyEl.value, 10) || 1);
+      order.units.push({
+        id: Date.now() + Math.floor(Math.random() * 10000),
+        name,
+        qty,
+        stage: 0
+      });
+      persistOrders();
+      renderOrders();
+      showToast(`เพิ่ม "${name}" (x${qty}) แล้ว`, 'success');
+    }
+
+    // =========================================================================
+    // 6. CREATE NEW ORDER MODAL
+    // =========================================================================
+    function openCreateModal() {
+      document.getElementById('inpClient').value = '';
+      document.getElementById('inpFaction').value = '';
+      document.getElementById('inpPrice').value = '';
+      document.getElementById('inpUnitName').value = '';
+      document.getElementById('inpUnitQty').value = '1';
+      document.getElementById('inpUnitStage').value = '0';
+      document.getElementById('inpNote').value = '';
+
+      draftPaid = false;
+      draftUnits = [];
+      selectPayStatus(false);
+      renderDraftUnits();
+
+      const modal = document.getElementById('orderModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCreateModal() {
+      const modal = document.getElementById('orderModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function selectPayStatus(isPaid) {
+      draftPaid = isPaid;
+      const unpaidBtn = document.getElementById('optUnpaid');
+      const paidBtn = document.getElementById('optPaid');
+
+      if (isPaid) {
+        paidBtn.className = 'py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-[#C87544]/20 border-[#C87544] text-[#E29568]';
+        unpaidBtn.className = 'py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-[#1C1D22] border-[#2E3038] text-[#9CA3AF]';
+      } else {
+        unpaidBtn.className = 'py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-[#DC2626]/20 border-[#DC2626] text-[#FCA5A5]';
+        paidBtn.className = 'py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-[#1C1D22] border-[#2E3038] text-[#9CA3AF]';
+      }
+    }
+
+    function addDraftUnit() {
+      const nameEl = document.getElementById('inpUnitName');
+      const qtyEl = document.getElementById('inpUnitQty');
+      const stageEl = document.getElementById('inpUnitStage');
+
+      const name = nameEl.value.trim();
+      if (!name) {
+        showToast('กรุณาพิมพ์ชื่อยูนิตก่อนกดเพิ่ม', 'warning');
+        nameEl.focus();
+        return;
+      }
+
+      const qty = Math.max(1, parseInt(qtyEl.value, 10) || 1);
+      const stage = Math.min(MAX_STAGE_INDEX, Math.max(0, parseInt(stageEl.value, 10) || 0));
+
+      draftUnits.push({
+        id: Date.now() + Math.floor(Math.random() * 10000),
+        name,
+        qty,
+        stage
+      });
+
+      nameEl.value = '';
+      qtyEl.value = '1';
+      nameEl.focus();
+      renderDraftUnits();
+    }
+
+    function removeDraftUnit(index) {
+      draftUnits.splice(index, 1);
+      renderDraftUnits();
+    }
+
+    function renderDraftUnits() {
+      const listEl = document.getElementById('draftUnitsList');
+      if (draftUnits.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-3 rounded-lg border border-dashed border-[#2E3038] text-[11px] text-[#9CA3AF]">
+            ยังไม่มีรายการยูนิตที่เพิ่ม
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = draftUnits.map((u, idx) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#121215] border border-[#2E3038] text-xs">
+          <div class="truncate">
+            <span class="font-bold text-[#F4F4F6]">${escapeHtml(u.name)}</span>
+            <span class="text-[#E29568] font-mono font-bold ml-1">x${u.qty}</span>
+            <span class="text-[#9CA3AF] ml-1.5">• ${STAGES[u.stage]}</span>
+          </div>
+          <button
+            type="button"
+            onclick="removeDraftUnit(${idx})"
+            class="text-[#F87171] hover:text-[#EF4444] font-bold px-1.5 shrink-0"
+          >
+            ✕
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function saveOrder() {
+      const client = document.getElementById('inpClient').value.trim();
+      if (!client) {
+        showToast('กรุณากรอกชื่อลูกค้าก่อนบันทึก', 'warning');
+        document.getElementById('inpClient').focus();
+        return;
+      }
+
+      const leftoverUnit = document.getElementById('inpUnitName').value.trim();
+      if (leftoverUnit) {
+        addDraftUnit();
+      }
+
+      if (draftUnits.length === 0) {
+        showToast('กรุณาเพิ่มยูนิตอย่างน้อย 1 รายการ', 'warning');
+        document.getElementById('inpUnitName').focus();
+        return;
+      }
+
+      const faction = document.getElementById('inpFaction').value.trim();
+      const price = parseFloat(document.getElementById('inpPrice').value) || 0;
+      const note = document.getElementById('inpNote').value.trim();
+
+      orders.unshift({
+        id: Date.now(),
+        client,
+        faction,
+        price,
+        paid: draftPaid,
+        note,
+        units: draftUnits
+      });
+
+      persistOrders();
+      renderOrders();
+      closeCreateModal();
+      showToast(`เพิ่มคิวงานของ "${client}" เรียบร้อยแล้ว`, 'success');
+    }
+
+    // =========================================================================
+    // 7. DELETE ORDER CONFIRMATION
+    // =========================================================================
+    function requestDeleteOrder(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+      pendingDeleteOrderId = orderId;
+      document.getElementById('deleteConfirmText').textContent =
+        `คุณต้องการลบคิวงานของ "${order.client}" (${order.units.length} ยูนิต) ใช่หรือไม่?`;
+      const modal = document.getElementById('deleteConfirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteOrderId = null;
+      const modal = document.getElementById('deleteConfirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+      if (pendingDeleteOrderId !== null) {
+        orders = orders.filter(o => o.id !== pendingDeleteOrderId);
+        persistOrders();
+        renderOrders();
+        showToast('ลบคิวงานเรียบร้อยแล้ว', 'info');
+      }
+      closeDeleteModal();
+    });
+
+    // =========================================================================
+    // 8. JSON BACKUP & RESTORE
+    // =========================================================================
+    function exportBackup() {
+      try {
+        const dataStr = JSON.stringify(orders, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `forge40k_backup_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('สำรองข้อมูลไฟล์ JSON เรียบร้อยแล้ว', 'success');
+      } catch (err) {
+        showToast('ไม่สามารถสำรองข้อมูลได้', 'error');
+      }
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed)) {
+            orders = parsed.map(normalizeOrder);
+            persistOrders();
+            renderOrders();
+            showToast(`กู้คืนข้อมูลสำเร็จ (${orders.length} คิวงาน)`, 'success');
+          } else {
+            showToast('รูปแบบไฟล์สำรองข้อมูลไม่ถูกต้อง', 'error');
+          }
+        } catch (err) {
+          showToast('ไม่สามารถอ่านไฟล์ JSON ได้', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 9. SAFE HTML ESCAPING & TOAST NOTIFICATIONS
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+
+      const themeClasses = {
+        success: 'bg-[#121215]/95 border-[#C87544] text-[#E29568]',
+        warning: 'bg-[#121215]/95 border-[#DC2626] text-[#FCA5A5]',
+        error: 'bg-[#121215]/95 border-[#DC2626] text-[#F87171]',
+        info: 'bg-[#121215]/95 border-[#2E3038] text-[#F4F4F6]'
+      };
+
+      toast.className = `px-3.5 py-2.5 rounded-xl border shadow-xl text-xs font-bold backdrop-blur-md transition-all duration-300 opacity-0 -translate-y-2 ${themeClasses[type] || themeClasses.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', '-translate-y-2');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadOrders();
+      updateFilterTabStyles();
+      renderOrders();
+    });
+  </script>
+</body>
+</html>
